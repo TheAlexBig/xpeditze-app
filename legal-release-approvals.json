@@ -2,25 +2,19 @@
   "schemaVersion": 1,
   "documents": {
     "car-sale": {
-      "templateVersion": 3,
-      "status": "approved",
-      "reviewedBy": "Alex Valladares",
-      "reviewedAt": "2026-11-23",
-      "notes": "Revisión propia confirmada para compraventa y los puntos registrados en LEGAL_REVIEW.md."
+      "templateVersion": 4,
+      "status": "pending",
+      "notes": "Pendiente de revisión notarial de la mención de presencia temporal en otro departamento."
     },
     "mutual": {
-      "templateVersion": 4,
-      "status": "approved",
-      "reviewedBy": "Alex Valladares",
-      "reviewedAt": "2026-11-23",
-      "notes": "Revisión propia confirmada para las cláusulas y variantes del mutuo."
+      "templateVersion": 5,
+      "status": "pending",
+      "notes": "Pendiente de revisión notarial de la mención de presencia temporal en otro departamento."
     },
     "marriage": {
-      "templateVersion": 2,
-      "status": "approved",
-      "reviewedBy": "Alex Valladares",
-      "reviewedAt": "2026-11-23",
-      "notes": "Revisión propia confirmada para el expediente compuesto y sus variantes."
+      "templateVersion": 3,
+      "status": "pending",
+      "notes": "Pendiente de revisión notarial de la mención de presencia temporal en otro departamento."
     }
   }
 }

@@ -139,6 +139,7 @@ class MutualDocumentServiceTests {
                 base.debtor(), base.creditor(), terms, base.legalAgent())).authentic();
 
         assertThat(authentic)
+                .containsOnlyOnce("departamento de San Salvador, y temporalmente en el departamento de La Libertad")
                 .contains("a quien conozco e identifico con Documento Único de Identidad homologado número CERO TRES-UNO")
                 .contains("a quien no conozco e identifico con Documento Único de Identidad homologado número CERO CUATRO-DOS")
                 .doesNotContain("número CERO TRES-UNO, a quien", "número CERO CUATRO-DOS, a quien");
@@ -159,6 +160,7 @@ class MutualDocumentServiceTests {
         MutualDocumentContent content = service.assemble(new MutualDocumentRequest(
                 base.debtor(), base.creditor(), null, terms, base.legalAgent()));
         assertThat(content.contract()).startsWith("NÚMERO UNO")
+                .containsOnlyOnce("del departamento de San Salvador, y temporalmente en el departamento de La Libertad")
                 .contains("PLAN DE PAGOS", "Capital SETECIENTOS", "intereses", "total a pagar",
                         "La primera cuota vencerá", "las cuotas sucesivas vencerán",
                         "hasta la última, que vencerá",

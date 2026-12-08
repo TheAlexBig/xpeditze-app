@@ -25,6 +25,11 @@ Items requiring legal or product-owner confirmation before wording changes:
 - Confirm whether DUI and NIT terminology or formats need adjustment for
   current Salvadoran identification practices.
 
+- Confirm the wording “y temporalmente en el departamento de …” when the
+  notary's recorded department differs from the place of execution. Review the
+  vehicle-sale authentication, both mutual-agreement instruments, and the
+  premarital act and civil marriage deed independently.
+
 Mutual-agreement items requiring confirmation:
 
 - Confirm the final wording of the funds, maturity, default, jurisdiction,

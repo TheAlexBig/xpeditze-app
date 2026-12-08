@@ -1,5 +1,6 @@
 package com.big.dreamer.doccentral.document.marriage.service;
 
+import com.big.dreamer.doccentral.document.marriage.model.MarriageDetails;
 import com.big.dreamer.doccentral.document.marriage.model.MarriageDocumentRequest;
 import com.big.dreamer.doccentral.document.marriage.model.MarriageParent;
 import com.big.dreamer.doccentral.document.marriage.model.MarriageParty;
@@ -27,19 +28,25 @@ class MarriageDocumentServiceTests {
         templates.initializeTemplates();
         MarriageDocumentService service = new MarriageDocumentService(
                 templates, new MarriageRulesService(), new LegalDocumentRenderer());
+        var locations = new MarriageDetails(
+                LocalDate.of(2026, 9, 8), "DIEZ HORAS", "San Salvador", "San Salvador",
+                LocalDate.of(2026, 9, 10), "DIECISÉIS HORAS", "Santa Tecla", "La Libertad",
+                12, null, false, "", "", false, "", null);
         MarriageDocumentRequest request = request(
                 party("Femenino", "SINGLE", LocalDate.of(1990, 1, 1)),
                 party("Masculino", "SINGLE", LocalDate.of(1990, 1, 1)),
-                witnesses(), details(null), List.of(
+                witnesses(), locations, List.of(
                         new RecognizedChild("HIJO UNO", "PARTIDA UNO"),
                         new RecognizedChild("HIJO DOS", "PARTIDA DOS")));
 
         assertThat(service.assemble(request).sections()).extracting(section -> section.text())
                 .anySatisfy(text -> assertThat(text).contains(
                         "ACTA PREMATRIMONIAL", "COMUNIDAD DIFERIDA", "HIJO UNO", "HIJO DOS",
-                        "MADRE, EMPLEADA, del domicilio de San Salvador, departamento de San Salvador"))
+                        "MADRE, EMPLEADA, del domicilio de San Salvador, departamento de San Salvador")
+                        .doesNotContain("temporalmente en el departamento"))
                 .anySatisfy(text -> assertThat(text).contains(
-                        "NÚMERO DOCE", "SÍ, QUIERO", "TESTIGO UNO", "HIJO UNO", "HIJO DOS"))
+                        "NÚMERO DOCE", "SÍ, QUIERO", "TESTIGO UNO", "HIJO UNO", "HIJO DOS",
+                        "del departamento de San Salvador, y temporalmente en el departamento de La Libertad"))
                 .anySatisfy(text -> assertThat(text).contains("HOJA DE CONTROL", "quince días hábiles"));
         assertThat(service.assemble(request).sections().getFirst().signatures())
                 .extracting(signature -> signature.title())

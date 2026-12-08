@@ -19,7 +19,7 @@ class CarSaleTemplateRepositoryTests {
 
         assertThat(repository.list()).hasSize(9)
                 .allSatisfy(template -> {
-                    assertThat(template.version()).isEqualTo(3);
+                    assertThat(template.version()).isEqualTo(4);
                     assertThat(template.section()).isNotBlank();
                     assertThat(template.content()).isNotBlank();
                 });

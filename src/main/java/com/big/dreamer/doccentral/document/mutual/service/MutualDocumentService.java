@@ -13,6 +13,8 @@ import com.big.dreamer.doccentral.document.render.LegalDocument.Signature;
 import com.big.dreamer.doccentral.document.render.LegalDocumentRenderer;
 import com.big.dreamer.doccentral.document.text.LegalDocumentText;
 import com.big.dreamer.doccentral.document.text.NotarialIdentificationText;
+import com.big.dreamer.doccentral.document.text.NotarialDomicileText;
+
 import java.util.Map;
 import java.math.BigDecimal;
 import org.springframework.stereotype.Service;
@@ -91,7 +93,8 @@ public class MutualDocumentService {
                     Map.entry("signingTime", terms.signingTime()),
                     Map.entry("signingDate", terms.signingDate()),
                     Map.entry("notary", notary),
-                    Map.entry("notaryTitle", notaryTitle),
+                    Map.entry("notaryTitle", NotarialDomicileText.titleWithDomicileWhenAway(
+                            notaryTitle, request.legalAgent(), terms.signingState())),
                     Map.entry("debtor", identified(templates, debtor, terms.identifiesDebtor())),
                     Map.entry("creditor", identified(templates, creditor, terms.identifiesCreditor())),
                     Map.entry("mutualType", mutualType(resolution.guaranteeType())),
@@ -104,7 +107,8 @@ public class MutualDocumentService {
                 Map.entry("notary", notary),
                 Map.entry("notaryTitle", notaryTitle),
                 Map.entry("notaryPlace", request.legalAgent().settlement()),
-                Map.entry("notaryState", request.legalAgent().state()),
+                Map.entry("notaryState", NotarialDomicileText.departmentWithTemporaryPresence(
+                        request.legalAgent(), terms.signingState())),
                 Map.entry("identifiedDebtor", identified(templates, debtor, terms.identifiesDebtor())),
                 Map.entry("debtorRole", debtorRole),
                 Map.entry("identifiedCreditor", identified(templates, creditor, terms.identifiesCreditor())),
