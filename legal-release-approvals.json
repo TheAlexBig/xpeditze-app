@@ -3,18 +3,24 @@
   "documents": {
     "car-sale": {
       "templateVersion": 4,
-      "status": "pending",
-      "notes": "Pendiente de revisión notarial de la mención de presencia temporal en otro departamento."
+      "status": "approved",
+      "notes": "Revisión notarial confirmada para esta versión del catálogo, incluida la mención de presencia temporal en otro departamento.",
+      "reviewedBy": "Ana Evelyn Valladares Parada",
+      "reviewedAt": "2026-12-08"
     },
     "mutual": {
       "templateVersion": 5,
-      "status": "pending",
-      "notes": "Pendiente de revisión notarial de la mención de presencia temporal en otro departamento."
+      "status": "approved",
+      "notes": "Revisión notarial confirmada para esta versión del catálogo, incluida la mención de presencia temporal en otro departamento.",
+      "reviewedBy": "Ana Evelyn Valladares Parada",
+      "reviewedAt": "2026-12-08"
     },
     "marriage": {
       "templateVersion": 3,
-      "status": "pending",
-      "notes": "Pendiente de revisión notarial de la mención de presencia temporal en otro departamento."
+      "status": "approved",
+      "notes": "Revisión notarial confirmada para esta versión del catálogo, incluida la mención de presencia temporal en otro departamento.",
+      "reviewedBy": "Ana Evelyn Valladares Parada",
+      "reviewedAt": "2026-12-08"
     }
   }
 }
