@@ -13,6 +13,7 @@ import com.big.dreamer.doccentral.document.render.LegalDocument.Signature;
 import com.big.dreamer.doccentral.document.template.EditableTemplateRepository;
 import com.big.dreamer.doccentral.document.text.LegalDocumentText;
 import com.big.dreamer.doccentral.document.text.NotarialIdentificationText;
+import com.big.dreamer.doccentral.document.text.NotarialDomicileText;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -104,7 +105,7 @@ final class CarSaleDocumentAssembler {
         values.put("notaryName", fullName(agent.givenName(), agent.lastName()));
         values.put("notaryTitle", legalAgentTitle(agent));
         values.put("notarySettlement", value(agent.settlement()));
-        values.put("notaryState", value(agent.state()));
+        values.put("notaryState", NotarialDomicileText.departmentWithTemporaryPresence(agent, details.state()));
         return values;
     }
 
@@ -119,7 +120,8 @@ final class CarSaleDocumentAssembler {
 
     private String heavyDetails(CarDetails car) {
         if (!heavy(car)) return "";
-        return "EJES: " + value(car.axles()) + "; TARA: " + value(car.tare())
+        String axles = blank(car.axles()) ? "" : "EJES: " + value(car.axles()) + "; ";
+        return axles + "TARA: " + value(car.tare())
                 + "; TIPO DE CAPACIDAD: " + value(car.capacityType())
                 + "; CAPACIDAD DE CARGA: " + value(car.loadCapacity())
                 + "; CAPACIDAD MÁXIMA: " + value(car.maximumCapacity()) + "; ";

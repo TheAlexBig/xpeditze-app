@@ -16,6 +16,7 @@ import com.big.dreamer.doccentral.document.render.LegalDocument.Signature;
 import com.big.dreamer.doccentral.document.template.EditableTemplateRepository;
 import com.big.dreamer.doccentral.document.text.LegalDocumentText;
 import org.springframework.stereotype.Service;
+import com.big.dreamer.doccentral.document.text.NotarialDomicileText;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -67,9 +68,17 @@ public class MarriageDocumentService {
         request.witnesses().forEach(witness -> ceremonySignatures.add(
                 new Signature(fullName(witness.person()), "TESTIGO")));
         ceremonySignatures.add(notary);
+        String notaryTitle = values.get("notaryTitle");
+        values.put("notaryTitle", NotarialDomicileText.titleWithDomicileWhenAway(
+                notaryTitle, request.legalAgent(), request.details().premaritalState()));
+        String premarital = render(blocks, "premarital.txt", values);
+        values.put("notaryTitle", NotarialDomicileText.titleWithDomicileWhenAway(
+                notaryTitle, request.legalAgent(), request.details().celebrationState()));
+        String ceremony = render(blocks, "marriage.txt", values);
+        values.put("notaryTitle", notaryTitle);
         return new LegalDocument(List.of(
-                new Section(render(blocks, "premarital.txt", values), premaritalSignatures),
-                new Section(render(blocks, "marriage.txt", values), ceremonySignatures),
+                new Section(premarital, premaritalSignatures),
+                new Section(ceremony, ceremonySignatures),
                 new Section(render(blocks, "registration.txt", values), List.of())));
     }
 

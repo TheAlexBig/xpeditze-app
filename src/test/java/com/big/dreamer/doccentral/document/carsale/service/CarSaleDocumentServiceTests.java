@@ -77,6 +77,7 @@ class CarSaleDocumentServiceTests {
                     .contains("MARIA DE LOPEZ")
                     .contains("CARLA PEREZ")
                     .contains("ANA MARIA NOTARIA")
+                    .doesNotContain("temporalmente en el departamento")
                     .doesNotContain("  MARIA")
                     .doesNotContain("DE   LOPEZ")
                     .doesNotContain("Carla Perez")
@@ -147,6 +148,32 @@ class CarSaleDocumentServiceTests {
                     .contains("vehículo automotor usado")
                     .contains("CLASE: Motocicleta")
                     .contains("TIPO: Urbana");
+        }
+    }
+
+    @Test
+    void omitsUnreportedAxlesAndTractionFromHeavyTruckDocuments() throws Exception {
+        var request = new CarSaleDocumentRequest(
+                new PersonDetails("Carlos", "Aguilar", "San Salvador", "San Marcos",
+                        "06390305-5", "Masculino", "23", "Estudiante"),
+                new PersonDetails("Cristian", "Merino", "La Libertad", "Colón",
+                        "03847821-1", "Masculino", "38", "Empleado"),
+                new CarDetails("C-123", "Toyota", "Dyna", "Azul", "2020", "TON",
+                        "Propiedad", "Camión pesado", "Furgón", "", "DOS", "TON",
+                        "CINCO", "SIETE", "", "MOTOR1", "CHASIS1", "VIN1"),
+                new DocumentDetails("Propiedad", "", "MIL DOSCIENTOS", "Santa Tecla",
+                        "La Libertad", "doce de junio de dos mil veintiséis", "diez horas", "No", "No"),
+                new LegalAgentDetails("Ana", "Valladares", "San Salvador", "San Salvador",
+                        "Femenino", "Notario"));
+
+        try (var word = new XWPFDocument(new ByteArrayInputStream(service.createDocument(request)));
+             var pdf = Loader.loadPDF(service.createPdfDocument(request))) {
+            String wordText = word.getParagraphs().stream()
+                    .map(paragraph -> paragraph.getText())
+                    .reduce("", (left, right) -> left + right);
+            String pdfText = new PDFTextStripper().getText(pdf).replaceAll("\\s+", " ");
+            assertThat(wordText).contains("TARA: DOS", "del departamento de San Salvador, y temporalmente en el departamento de La Libertad").doesNotContain("EJES:", "TRACCIÓN:");
+            assertThat(pdfText).contains("TARA: DOS", "del departamento de San Salvador, y temporalmente en el departamento de La Libertad").doesNotContain("EJES:", "TRACCIÓN:");
         }
     }
 

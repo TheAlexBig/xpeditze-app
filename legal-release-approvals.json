@@ -2,25 +2,25 @@
   "schemaVersion": 1,
   "documents": {
     "car-sale": {
-      "templateVersion": 3,
-      "status": "approved",
-      "reviewedBy": "Alex Valladares",
-      "reviewedAt": "2026-11-23",
-      "notes": "Revisión propia confirmada para compraventa y los puntos registrados en LEGAL_REVIEW.md."
-    },
-    "mutual": {
       "templateVersion": 4,
       "status": "approved",
-      "reviewedBy": "Alex Valladares",
-      "reviewedAt": "2026-11-23",
-      "notes": "Revisión propia confirmada para las cláusulas y variantes del mutuo."
+      "notes": "Revisión notarial confirmada para esta versión del catálogo, incluida la mención de presencia temporal en otro departamento.",
+      "reviewedBy": "Ana Evelyn Valladares Parada",
+      "reviewedAt": "2026-12-08"
+    },
+    "mutual": {
+      "templateVersion": 5,
+      "status": "approved",
+      "notes": "Revisión notarial confirmada para esta versión del catálogo, incluida la mención de presencia temporal en otro departamento.",
+      "reviewedBy": "Ana Evelyn Valladares Parada",
+      "reviewedAt": "2026-12-08"
     },
     "marriage": {
-      "templateVersion": 2,
+      "templateVersion": 3,
       "status": "approved",
-      "reviewedBy": "Alex Valladares",
-      "reviewedAt": "2026-11-23",
-      "notes": "Revisión propia confirmada para el expediente compuesto y sus variantes."
+      "notes": "Revisión notarial confirmada para esta versión del catálogo, incluida la mención de presencia temporal en otro departamento.",
+      "reviewedBy": "Ana Evelyn Valladares Parada",
+      "reviewedAt": "2026-12-08"
     }
   }
 }

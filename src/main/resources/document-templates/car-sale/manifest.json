@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "templates": [
     {"name":"parties-document.txt","label":"Comparecientes del contrato","section":"Contrato","condition":"Admite comparecientes que representan sociedades."},
     {"name":"car-document.txt","label":"Vehículo del contrato","section":"Contrato","condition":""},

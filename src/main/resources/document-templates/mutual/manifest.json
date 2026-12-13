@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "templates": [
     {"name":"contract.txt","label":"Contrato","section":"Contrato","condition":""},
     {"name":"principal.txt","label":"Capital mutuado","section":"Contrato","condition":""},
