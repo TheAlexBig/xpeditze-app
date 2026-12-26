@@ -23,6 +23,7 @@ import java.util.List;
 
 @Component
 public class LegalDocumentRenderer {
+    private static final String WORD_LANGUAGE = "es-SV";
     private static final float FONT_SIZE = 11;
     private static final float LINE_HEIGHT = 15;
     private static final float MARGIN = 54;
@@ -31,11 +32,14 @@ public class LegalDocumentRenderer {
         List<Section> sections = documentModel.sections();
         try (XWPFDocument document = new XWPFDocument();
              ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            document.createStyles().setSpellingLanguage(WORD_LANGUAGE);
             for (int index = 0; index < sections.size(); index++) {
                 if (index > 0) document.createParagraph().createRun().addBreak(BreakType.PAGE);
                 XWPFParagraph paragraph = document.createParagraph();
                 paragraph.setAlignment(ParagraphAlignment.BOTH);
-                paragraph.createRun().setText(sections.get(index).text());
+                var run = paragraph.createRun();
+                run.setLang(WORD_LANGUAGE);
+                run.setText(sections.get(index).text());
                 addWordSignatures(document, sections.get(index).signatures());
             }
             document.write(output);
@@ -74,6 +78,7 @@ public class LegalDocumentRenderer {
                 XWPFParagraph paragraph = table.getRow(0).getCell(column).getParagraphs().getFirst();
                 paragraph.setAlignment(ParagraphAlignment.CENTER);
                 var run = paragraph.createRun();
+                run.setLang(WORD_LANGUAGE);
                 run.addBreak(); run.addBreak(); run.addBreak();
                 run.setText(signature.name());
                 run.addBreak();

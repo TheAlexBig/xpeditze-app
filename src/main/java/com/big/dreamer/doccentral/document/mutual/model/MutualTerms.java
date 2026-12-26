@@ -13,8 +13,8 @@ public record MutualTerms(
         @JsonProperty("fecha_vencimiento") @NotBlank String dueDate,
         @JsonProperty("numero_cuotas") @NotBlank String installmentCount,
         @JsonProperty("monto_cuota") @NotBlank String installmentAmount,
-        @JsonProperty("banco_pago") @NotBlank String paymentBank,
-        @JsonProperty("cuenta_pago") @NotBlank String paymentAccount,
+        @JsonProperty("banco_pago") String paymentBank,
+        @JsonProperty("cuenta_pago") String paymentAccount,
         @JsonProperty("interes_mensual") String monthlyInterest,
         @JsonProperty("interes_mora") String defaultInterest,
         @JsonProperty("destino_fondos") @NotBlank String fundsPurpose,
@@ -47,7 +47,8 @@ public record MutualTerms(
         @JsonProperty("modalidad_plan_pagos") MutualPaymentScheduleMode paymentScheduleMode,
         @JsonProperty("cuotas_personalizadas") List<@jakarta.validation.Valid MutualCustomInstallment> customInstallments,
         @JsonProperty("permite_abonos_anticipados") boolean allowsEarlyPayments,
-        @JsonProperty("condiciones_abonos_anticipados") String earlyPaymentTerms) {
+        @JsonProperty("condiciones_abonos_anticipados") String earlyPaymentTerms,
+        @JsonProperty("numero_libro") Integer protocolBookNumber) {
 
     public MutualTerms(String amount, String term, String dueDate, String installmentCount,
                        String installmentAmount, String paymentBank, String paymentAccount,
@@ -61,7 +62,7 @@ public record MutualTerms(
                 guaranteeDueDate, administrativeExpenses, specialDomicile, signingPlace,
                 signingState, signingDate, signingTime, identifiesDebtor, identifiesCreditor,
                 null, null, null, null, null, null, null, null, null, null, null, null, null,
-                null, null, null, null, null, false, null);
+                null, null, null, null, null, false, null, null);
     }
 
     public MutualTerms(String amount, String term, String dueDate, String installmentCount,
@@ -82,7 +83,7 @@ public record MutualTerms(
                 signingDate, signingTime, identifiesDebtor, identifiesCreditor, numericAmount, termMode,
                 termQuantity, termUnit, startDate, dueDateIso, numericInstallmentCount,
                 numericMonthlyInterest, instrumentType, guaranteeType, deedNumber, deedNumberText,
-                guaranteeDetails, null, null, null, null, null, false, null);
+                guaranteeDetails, null, null, null, null, null, false, null, null);
     }
 
     public MutualTerms(String amount, String term, String dueDate, String installmentCount,
@@ -105,7 +106,7 @@ public record MutualTerms(
                 termQuantity, termUnit, startDate, dueDateIso, numericInstallmentCount,
                 numericMonthlyInterest, instrumentType, guaranteeType, deedNumber, deedNumberText,
                 guaranteeDetails, paymentMethod, paymentDetails, defaultInterestPeriod,
-                null, null, false, null);
+                null, null, false, null, null);
     }
 
     public boolean hasStructuredCalculation() {

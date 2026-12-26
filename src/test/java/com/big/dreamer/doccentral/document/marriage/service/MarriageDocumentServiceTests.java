@@ -8,9 +8,13 @@ import com.big.dreamer.doccentral.document.marriage.model.RecognizedChild;
 import com.big.dreamer.doccentral.document.marriage.template.MarriageTemplateRepository;
 import com.big.dreamer.doccentral.document.render.LegalDocumentRenderer;
 import com.big.dreamer.doccentral.storage.ApplicationDirectories;
+import org.apache.poi.xwpf.usermodel.XWPFDocument;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.ByteArrayInputStream;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
@@ -22,7 +26,7 @@ class MarriageDocumentServiceTests {
     @TempDir Path directory;
 
     @Test
-    void generatesPremaritalActMarriageInstrumentAndRegistrationControlInWordAndPdf() {
+    void generatesPremaritalActMarriageInstrumentAndRegistrationControlInWordAndPdf() throws Exception {
         MarriageTemplateRepository templates = new MarriageTemplateRepository(new ApplicationDirectories(
                 directory.resolve("data").toString(), directory.resolve("documents").toString()));
         templates.initializeTemplates();
@@ -42,7 +46,7 @@ class MarriageDocumentServiceTests {
         assertThat(service.assemble(request).sections()).extracting(section -> section.text())
                 .anySatisfy(text -> assertThat(text).contains(
                         "ACTA PREMATRIMONIAL", "COMUNIDAD DIFERIDA", "HIJO UNO", "HIJO DOS",
-                        "MADRE, EMPLEADA, del domicilio de San Salvador, departamento de San Salvador")
+                        "MADRE, EMPLEADA, del domicilio del distrito de San Salvador, departamento de San Salvador")
                         .doesNotContain("temporalmente en el departamento"))
                 .anySatisfy(text -> assertThat(text).contains(
                         "NÚMERO DOCE", "SÍ, QUIERO", "TESTIGO UNO", "HIJO UNO", "HIJO DOS",
@@ -51,8 +55,13 @@ class MarriageDocumentServiceTests {
         assertThat(service.assemble(request).sections().getFirst().signatures())
                 .extracting(signature -> signature.title())
                 .contains("NOTARIO AUTORIZANTE");
-        assertThat(service.createDocument(request)).isNotEmpty();
-        assertThat(service.createPdfDocument(request)).isNotEmpty();
+        try (var word = new XWPFDocument(new ByteArrayInputStream(service.createDocument(request)));
+             var pdf = Loader.loadPDF(service.createPdfDocument(request))) {
+            assertThat(word.getParagraphs()).anySatisfy(paragraph ->
+                    assertThat(paragraph.getText()).contains("del domicilio del distrito de San Salvador"));
+            assertThat(new PDFTextStripper().getText(pdf).replaceAll("\\s+", " "))
+                    .contains("del domicilio del distrito de San Salvador");
+        }
     }
 
     @Test

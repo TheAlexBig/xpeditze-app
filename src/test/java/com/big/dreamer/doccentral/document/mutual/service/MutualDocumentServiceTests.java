@@ -6,6 +6,7 @@ import com.big.dreamer.doccentral.document.carsale.model.PersonDetails;
 import com.big.dreamer.doccentral.document.carsale.model.CompanyDetails;
 import com.big.dreamer.doccentral.document.mutual.model.MutualDocumentRequest;
 import com.big.dreamer.doccentral.document.mutual.model.MutualTerms;
+import jakarta.validation.Validation;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
@@ -63,9 +64,13 @@ class MutualDocumentServiceTests {
         try (XWPFDocument word = new XWPFDocument(new ByteArrayInputStream(service.createDocument(request(true))));
              var pdf = Loader.loadPDF(service.createPdfDocument(request(true)))) {
             assertThat(word.getParagraphs().stream().map(p -> p.getText()).reduce("", (left, right) -> left.concat(right)))
-                    .contains("Texto personalizado del destino.").doesNotContain(":fundsPurpose");
+                    .contains("Texto personalizado del destino.",
+                            "del domicilio del distrito de Antiguo Cuscatlán")
+                    .doesNotContain(":fundsPurpose");
             assertThat(new PDFTextStripper().getText(pdf).replaceAll("\\s+", " "))
-                    .contains("Texto personalizado del destino.").doesNotContain(":fundsPurpose");
+                    .contains("Texto personalizado del destino.",
+                            "del domicilio del distrito de Antiguo Cuscatlán")
+                    .doesNotContain(":fundsPurpose");
         }
         repository.reset("purpose.txt");
         assertThat(service.assemble(request(true)).contract()).doesNotContain("Texto personalizado");
@@ -157,9 +162,12 @@ class MutualDocumentServiceTests {
                 MutualTermMode.DURATION, 12, MutualTermUnit.MONTHS, LocalDate.of(2026, 4, 9),
                 null, 6, new BigDecimal("3.75"), MutualInstrumentType.PUBLIC_DEED,
                 MutualGuaranteeType.NONE, 1, "UNO", "");
-        MutualDocumentContent content = service.assemble(new MutualDocumentRequest(
-                base.debtor(), base.creditor(), null, terms, base.legalAgent()));
-        assertThat(content.contract()).startsWith("NÚMERO UNO")
+        MutualDocumentRequest historical = new MutualDocumentRequest(
+                base.debtor(), base.creditor(), null, terms, base.legalAgent());
+        assertThatThrownBy(() -> MutualRequestValidator.validateForGeneration(historical))
+                .hasMessageContaining("libro de protocolo");
+        MutualDocumentContent content = service.assemble(historical);
+        assertThat(content.contract()).startsWith("NÚMERO UNO. MUTUO SIMPLE. En el distrito de")
                 .containsOnlyOnce("del departamento de San Salvador, y temporalmente en el departamento de La Libertad")
                 .contains("PLAN DE PAGOS", "Capital SETECIENTOS", "intereses", "total a pagar",
                         "La primera cuota vencerá", "las cuotas sucesivas vencerán",
@@ -185,7 +193,7 @@ class MutualDocumentServiceTests {
                 MutualInstrumentType.PUBLIC_DEED, MutualGuaranteeType.NONE, 12345,
                 "DOCE MIL TRESCIENTOS CUARENTA Y CINCO", "", MutualPaymentMethod.BANK_TRANSFER,
                 "", MutualInterestPeriod.MONTHLY, MutualPaymentScheduleMode.CALCULATED, List.of(),
-                false, "");
+                false, "", 2);
         MutualDocumentRequest request = new MutualDocumentRequest(
                 new PersonDetails("Luis Angel", "Diaz Andino", "La Libertad",
                         "Santa Tecla, Municipio de La Libertad Sur", "CERO DOS SEIS OCHO SIETE DOS TRES SIETE-OCHO",
@@ -205,7 +213,15 @@ class MutualDocumentServiceTests {
                             + " Texto personalizado.",
                     StandardCharsets.UTF_8);
         }
-        assertThat(service.createDocument(request)).isNotEmpty();
+        try (var word = new XWPFDocument(new ByteArrayInputStream(service.createDocument(request)));
+             var pdf = Loader.loadPDF(service.createPdfDocument(request))) {
+            String heading = "NÚMERO DOCE MIL TRESCIENTOS CUARENTA Y CINCO. LIBRO DOS, MUTUO SIMPLE.";
+            assertThat(word.getParagraphs().getFirst().getText()).startsWith(heading)
+                    .contains("firmamos. DOY FE.");
+            assertThat(word.getTables()).isEmpty();
+            assertThat(new PDFTextStripper().getText(pdf).replaceAll("\\s+", " "))
+                    .startsWith(heading).contains("firmamos. DOY FE.");
+        }
 
         ApplicationDirectories historyDirectories = new ApplicationDirectories(
                 directory.resolve("history-data").toString(), directory.resolve("history-documents").toString());
@@ -253,16 +269,24 @@ class MutualDocumentServiceTests {
                 "Santa Tecla", "CERO CUATRO-DOS", "Masculino",
                 "TREINTA Y SEIS", "Empresario", company);
         MutualTerms terms = withEarlyPayments(withPayment(base.terms(), MutualPaymentMethod.CASH,
-                "LAS OFICINAS DE LA SOCIEDAD ACREEDORA", MutualInterestPeriod.ANNUAL));
+                "en el domicilio de la sociedad acreedora", MutualInterestPeriod.ANNUAL));
 
-        MutualDocumentContent content = service.assemble(new MutualDocumentRequest(
-                base.debtor(), representative, terms, base.legalAgent()));
+        var cashRequest = new MutualDocumentRequest(base.debtor(), representative, terms, base.legalAgent());
+        try (var validators = Validation.buildDefaultValidatorFactory()) {
+            assertThat(validators.getValidator().validate(cashRequest)).isEmpty();
+        }
+        MutualDocumentContent content = service.assemble(cashRequest);
+        var missingBank = withPayment(base.terms(), MutualPaymentMethod.BANK_TRANSFER, "",
+                MutualInterestPeriod.ANNUAL);
+        assertThatThrownBy(() -> service.assemble(new MutualDocumentRequest(
+                base.debtor(), representative, missingBank, base.legalAgent())))
+                .hasMessageContaining("combinación");
 
         assertThat(content.contract())
                 .contains("LA SOCIEDAD ACREEDORA", "CRÉDITO EJEMPLO",
                         "actuando en mi calidad de ADMINISTRADOR ÚNICO",
                         "personería que acredito mediante CREDENCIAL",
-                        "El pago se realizará en efectivo en LAS OFICINAS",
+                        "El pago se realizará en efectivo en el domicilio de la sociedad acreedora",
                         "UNO por ciento anual", "ABONOS ANTICIPADOS",
                         "directamente al capital sin penalización");
         assertThat(content.authentic())
@@ -273,7 +297,7 @@ class MutualDocumentServiceTests {
     private MutualTerms withPayment(MutualTerms terms, MutualPaymentMethod method,
                                     String details, MutualInterestPeriod period) {
         return new MutualTerms(terms.amount(), terms.term(), terms.dueDate(), terms.installmentCount(),
-                terms.installmentAmount(), terms.paymentBank(), terms.paymentAccount(),
+                terms.installmentAmount(), "", "",
                 terms.monthlyInterest(), terms.defaultInterest(), terms.fundsPurpose(),
                 terms.billOfExchangeGuarantee(), terms.guaranteeDueDate(), terms.administrativeExpenses(),
                 terms.specialDomicile(), terms.signingPlace(), terms.signingState(), terms.signingDate(),
@@ -297,7 +321,7 @@ class MutualDocumentServiceTests {
                 terms.deedNumber(), terms.deedNumberText(), terms.guaranteeDetails(),
                 terms.paymentMethod(), terms.paymentDetails(), terms.defaultInterestPeriod(),
                 MutualPaymentScheduleMode.CALCULATED, java.util.List.of(), true,
-                "Los abonos se aplicarán directamente al capital sin penalización");
+                "Los abonos se aplicarán directamente al capital sin penalización", terms.protocolBookNumber());
     }
 
     private MutualDocumentRequest request(boolean guarantee) {

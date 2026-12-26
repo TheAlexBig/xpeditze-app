@@ -96,6 +96,16 @@ public class EditableTemplateRepository {
         return save(name, requireKnown(name).content());
     }
 
+    protected synchronized void migrateCatalogDefaults(String documentType, int previousVersion, String... names) {
+        for (String name : names) {
+            migrateDefault(name, previousDefault(documentType, "v" + previousVersion + "/" + name));
+        }
+    }
+
+    protected String previousDefault(String documentType, String path) {
+        return TemplateCatalog.readText("document-templates/" + documentType + "/obsolete/" + path);
+    }
+
     protected synchronized void migrateDefault(String name, String previousDefault) {
         Definition definition = requireKnown(name);
         Path path = directory.resolve(name);

@@ -2,25 +2,25 @@
   "schemaVersion": 1,
   "documents": {
     "car-sale": {
-      "templateVersion": 5,
+      "templateVersion": 6,
       "status": "approved",
-      "notes": "Revisión notarial confirmada para la ubicación de la calidad de venta después del dominio en el contrato y la auténtica. Se verificó la ubicación en Word y PDF con un caso de prenda con institución.",
+      "notes": "Aprobada la redacción del domicilio por distrito. Se comprobó en Word y PDF con una compraventa en calidad de prenda.",
       "reviewedBy": "Ana Evelyn Valladares Parada",
-      "reviewedAt": "2026-12-25"
+      "reviewedAt": "2026-12-26"
     },
     "mutual": {
-      "templateVersion": 5,
+      "templateVersion": 6,
       "status": "approved",
-      "notes": "Revisión notarial confirmada para esta versión del catálogo, incluida la mención de presencia temporal en otro departamento.",
+      "notes": "Aprobados el encabezado y el cierre de la escritura pública, la omisión de la tabla de firmas y la redacción de domicilio. Se verificó en Word y PDF una escritura de mutuo simple y un mutuo con auténtica.",
       "reviewedBy": "Ana Evelyn Valladares Parada",
-      "reviewedAt": "2026-12-08"
+      "reviewedAt": "2026-12-26"
     },
     "marriage": {
-      "templateVersion": 3,
+      "templateVersion": 4,
       "status": "approved",
-      "notes": "Revisión notarial confirmada para esta versión del catálogo, incluida la mención de presencia temporal en otro departamento.",
+      "notes": "Aprobada la redacción del domicilio por distrito. Se verificó la fórmula en Word y PDF y se comprobó el tratamiento separado de un domicilio extranjero.",
       "reviewedBy": "Ana Evelyn Valladares Parada",
-      "reviewedAt": "2026-12-08"
+      "reviewedAt": "2026-12-26"
     }
   }
 }

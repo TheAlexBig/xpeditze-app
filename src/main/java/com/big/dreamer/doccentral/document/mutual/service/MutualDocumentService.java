@@ -5,6 +5,8 @@ import com.big.dreamer.doccentral.document.carsale.model.CompanyDetails;
 import com.big.dreamer.doccentral.document.carsale.model.PersonDetails;
 import com.big.dreamer.doccentral.document.mutual.model.MutualDocumentRequest;
 import com.big.dreamer.doccentral.document.mutual.model.MutualTerms;
+import com.big.dreamer.doccentral.document.mutual.model.MutualGuaranteeType;
+import com.big.dreamer.doccentral.document.mutual.model.MutualInstrumentType;
 import com.big.dreamer.doccentral.document.mutual.template.MutualTemplateRepository;
 import com.big.dreamer.doccentral.document.template.EditableTemplateRepository;
 import com.big.dreamer.doccentral.document.render.LegalDocument;
@@ -42,14 +44,17 @@ public class MutualDocumentService {
     }
 
     public byte[] createDocument(MutualDocumentRequest request) {
-        return renderer.word(document(assemble(request)));
+        return renderer.word(document(assemble(request), request.terms()));
     }
 
     public byte[] createPdfDocument(MutualDocumentRequest request) {
-        return renderer.pdf(document(assemble(request)));
+        return renderer.pdf(document(assemble(request), request.terms()));
     }
 
-    private LegalDocument document(MutualDocumentContent content) {
+    private LegalDocument document(MutualDocumentContent content, MutualTerms terms) {
+        if (terms.effectiveInstrumentType() == MutualInstrumentType.PUBLIC_DEED) {
+            return new LegalDocument(List.of(new Section(content.contract(), List.of())));
+        }
         List<Signature> signatures = new ArrayList<>();
         signatures.add(new Signature(content.debtorName(), content.debtorTitle()));
         signatures.add(new Signature(content.creditorName(), content.creditorTitle()));
@@ -68,6 +73,8 @@ public class MutualDocumentService {
         PersonDetails creditor = request.creditor();
         MutualTerms terms = request.terms();
         MutualRulesService.Resolution resolution = rules.resolve(request);
+        MutualGuaranteeType documentGuarantee = terms.guaranteeType() == null
+                ? MutualGuaranteeType.NONE : resolution.guaranteeType();
         String debtorRole = debtor.company() != null ? "LA SOCIEDAD DEUDORA"
                 : female(debtor) ? "LA DEUDORA" : "EL DEUDOR";
         String creditorRole = creditor.company() != null ? "LA SOCIEDAD ACREEDORA"
@@ -81,14 +88,15 @@ public class MutualDocumentService {
                     Map.entry("debtorRole", debtorRole),
                     Map.entry("creditor", person(templates, creditor, "mi")),
                     Map.entry("creditorRole", creditorRole),
-                    Map.entry("mutualType", mutualType(resolution.guaranteeType())),
+                    Map.entry("mutualType", mutualType(documentGuarantee)),
                     Map.entry("clauses", clauses),
-                    Map.entry("signingPlace", terms.signingPlace()),
+                    Map.entry("signingPlace", NotarialDomicileText.districtName(terms.signingPlace())),
                     Map.entry("signingState", terms.signingState()),
                     Map.entry("signingDate", terms.signingDate())))
                 : render(templates, "public-deed.txt", Map.ofEntries(
-                    Map.entry("deedNumber", value(terms.deedNumberText(), String.valueOf(terms.deedNumber()))),
-                    Map.entry("signingPlace", terms.signingPlace()),
+                    Map.entry("deedNumber", LegalDocumentText.number(terms.deedNumber())),
+                    Map.entry("protocolHeading", protocolHeading(terms, documentGuarantee)),
+                    Map.entry("signingPlace", NotarialDomicileText.districtName(terms.signingPlace())),
                     Map.entry("signingState", terms.signingState()),
                     Map.entry("signingTime", terms.signingTime()),
                     Map.entry("signingDate", terms.signingDate()),
@@ -97,16 +105,16 @@ public class MutualDocumentService {
                             notaryTitle, request.legalAgent(), terms.signingState())),
                     Map.entry("debtor", identified(templates, debtor, terms.identifiesDebtor())),
                     Map.entry("creditor", identified(templates, creditor, terms.identifiesCreditor())),
-                    Map.entry("mutualType", mutualType(resolution.guaranteeType())),
+                    Map.entry("mutualType", mutualType(documentGuarantee)),
                     Map.entry("clauses", clauses)));
         String authentic = !resolution.includeAuthentic() ? "" : render(templates, "authentic.txt", Map.ofEntries(
-                Map.entry("signingPlace", terms.signingPlace()),
+                Map.entry("signingPlace", NotarialDomicileText.districtName(terms.signingPlace())),
                 Map.entry("signingState", terms.signingState()),
                 Map.entry("signingTime", terms.signingTime()),
                 Map.entry("signingDate", terms.signingDate()),
                 Map.entry("notary", notary),
                 Map.entry("notaryTitle", notaryTitle),
-                Map.entry("notaryPlace", request.legalAgent().settlement()),
+                Map.entry("notaryPlace", NotarialDomicileText.districtName(request.legalAgent().settlement())),
                 Map.entry("notaryState", NotarialDomicileText.departmentWithTemporaryPresence(
                         request.legalAgent(), terms.signingState())),
                 Map.entry("identifiedDebtor", identified(templates, debtor, terms.identifiesDebtor())),
@@ -227,7 +235,7 @@ public class MutualDocumentService {
         clauses.add(render(templates, "jurisdiction.txt", Map.ofEntries(
                 Map.entry("number", number(clauses.size() + 1)),
                 Map.entry("debtorText", debtorText),
-                Map.entry("specialDomicile", terms.signingPlace()),
+                Map.entry("specialDomicile", NotarialDomicileText.districtName(terms.signingPlace())),
                 Map.entry("expenses", expenses))));
         return String.join(" ", clauses);
     }
@@ -290,13 +298,24 @@ public class MutualDocumentService {
         return String.join(" ", provisions);
     }
 
-    private String mutualType(com.big.dreamer.doccentral.document.mutual.model.MutualGuaranteeType guarantee) {
+    private String mutualType(MutualGuaranteeType guarantee) {
+        return "CONTRATO DE " + (guarantee == MutualGuaranteeType.NONE ? "MUTUO" : mutualName(guarantee));
+    }
+
+    private String mutualName(MutualGuaranteeType guarantee) {
         return switch (guarantee) {
-            case VEHICLE_PLEDGE -> "CONTRATO DE MUTUO CON GARANTÍA PRENDARIA";
-            case MORTGAGE -> "CONTRATO DE MUTUO HIPOTECARIO";
-            case PERSONAL_GUARANTOR -> "CONTRATO DE MUTUO CON GARANTÍA PERSONAL";
-            default -> "CONTRATO DE MUTUO";
+            case VEHICLE_PLEDGE -> "MUTUO CON GARANTÍA PRENDARIA";
+            case MORTGAGE -> "MUTUO HIPOTECARIO";
+            case PERSONAL_GUARANTOR -> "MUTUO CON GARANTÍA PERSONAL";
+            case MOVABLE -> "MUTUO CON GARANTÍA MOBILIARIA";
+            case NONE -> "MUTUO SIMPLE";
         };
+    }
+
+    private String protocolHeading(MutualTerms terms, MutualGuaranteeType guarantee) {
+        String book = terms.protocolBookNumber() == null
+                ? "" : " LIBRO " + LegalDocumentText.number(terms.protocolBookNumber()) + ",";
+        return book + " " + mutualName(guarantee) + ".";
     }
 
     private String formatDate(java.time.LocalDate value) {
@@ -313,7 +332,8 @@ public class MutualDocumentService {
         return switch (terms.effectivePaymentMethod()) {
             case BANK_TRANSFER -> "El pago se depositará en la cuenta " + terms.paymentAccount()
                     + " del " + terms.paymentBank() + ", a nombre de " + creditorName;
-            case CASH -> "El pago se realizará en efectivo en " + terms.paymentDetails();
+            case CASH -> "El pago se realizará en efectivo en "
+                    + terms.paymentDetails().strip().replaceFirst("(?iu)^en\\s+", "");
             case OTHER -> "El pago se realizará " + terms.paymentDetails();
         };
     }
@@ -340,7 +360,7 @@ public class MutualDocumentService {
         return "actuando en " + possessive + " calidad de " + company.representativeCapacity()
                 + " de la sociedad " + company.legalName() + abbreviation
                 + ", persona jurídica, de nacionalidad " + company.nationality()
-                + ", del domicilio de " + company.settlement()
+                + ", " + NotarialDomicileText.districtDomicile(company.settlement())
                 + ", departamento de " + company.state()
                 + ", con Número de Identificación Tributaria " + company.taxId();
     }
@@ -350,7 +370,7 @@ public class MutualDocumentService {
                 Map.entry("name", fullName(person)),
                 Map.entry("age", person.age()),
                 Map.entry("job", person.job()),
-                Map.entry("settlement", person.settlement()),
+                Map.entry("settlement", NotarialDomicileText.districtName(person.settlement())),
                 Map.entry("state", person.state()),
                 Map.entry("document", person.document()));
     }

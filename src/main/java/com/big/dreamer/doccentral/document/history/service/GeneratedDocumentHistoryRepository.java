@@ -94,7 +94,7 @@ public class GeneratedDocumentHistoryRepository {
         String creditor = mutualPartyName(document.creditor());
         GeneratedDocumentMetadata metadata = new GeneratedDocumentMetadata(
                 UUID.randomUUID().toString(),
-                2,
+                3,
                 MUTUAL_TYPE,
                 fileName,
                 createdAt,

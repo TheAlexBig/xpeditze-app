@@ -23,7 +23,7 @@ class CarSaleTemplateRepositoryTests {
 
         assertThat(repository.list()).hasSize(9)
                 .allSatisfy(template -> {
-                    assertThat(template.version()).isEqualTo(5);
+                    assertThat(template.version()).isEqualTo(6);
                     assertThat(template.section()).isNotBlank();
                     assertThat(template.content()).isNotBlank();
                 });
@@ -72,7 +72,7 @@ class CarSaleTemplateRepositoryTests {
 
     private String previousDefault(String name) throws IOException {
         return new ClassPathResource("document-templates/car-sale/obsolete/v4/" + name)
-                .getContentAsString(StandardCharsets.UTF_8);
+                .getContentAsString(StandardCharsets.UTF_8).stripTrailing();
     }
 
     private CarSaleTemplateRepository repository() {

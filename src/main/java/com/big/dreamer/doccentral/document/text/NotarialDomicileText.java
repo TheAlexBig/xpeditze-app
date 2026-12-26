@@ -4,9 +4,20 @@ import com.big.dreamer.doccentral.document.carsale.model.LegalAgentDetails;
 
 import java.text.Normalizer;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 public final class NotarialDomicileText {
+    private static final Pattern DISTRICT_PREFIX = Pattern.compile("(?iu)^(?:el )?distrito de\\s+");
+
     private NotarialDomicileText() {
+    }
+
+    public static String districtName(String settlement) {
+        return DISTRICT_PREFIX.matcher(settlement.strip()).replaceFirst("");
+    }
+
+    public static String districtDomicile(String settlement) {
+        return "del domicilio del distrito de " + districtName(settlement);
     }
 
     public static String departmentWithTemporaryPresence(LegalAgentDetails notary, String signingDepartment) {
@@ -15,7 +26,7 @@ public final class NotarialDomicileText {
 
     public static String titleWithDomicileWhenAway(String title, LegalAgentDetails notary, String signingDepartment) {
         String presence = temporaryPresence(notary.state(), signingDepartment);
-        return presence.isEmpty() ? title : title + ", del domicilio de " + notary.settlement()
+        return presence.isEmpty() ? title : title + ", " + districtDomicile(notary.settlement())
                 + ", del departamento de " + notary.state() + presence;
     }
 

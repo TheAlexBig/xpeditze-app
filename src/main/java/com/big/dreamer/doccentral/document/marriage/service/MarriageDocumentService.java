@@ -15,6 +15,7 @@ import com.big.dreamer.doccentral.document.render.LegalDocument.Section;
 import com.big.dreamer.doccentral.document.render.LegalDocument.Signature;
 import com.big.dreamer.doccentral.document.template.EditableTemplateRepository;
 import com.big.dreamer.doccentral.document.text.LegalDocumentText;
+import com.big.dreamer.doccentral.document.text.NotarialDomicileText;
 import org.springframework.stereotype.Service;
 import com.big.dreamer.doccentral.document.text.NotarialDomicileText;
 
@@ -87,11 +88,11 @@ public class MarriageDocumentService {
         String notary = fullName(request.legalAgent().givenName(), request.legalAgent().lastName());
         String regime = regime(resolution.effectivePropertyRegime());
         return Map.ofEntries(
-                Map.entry("premaritalPlace", details.premaritalPlace()),
+                Map.entry("premaritalPlace", NotarialDomicileText.districtName(details.premaritalPlace())),
                 Map.entry("premaritalState", details.premaritalState()),
                 Map.entry("premaritalTime", details.premaritalTime()),
                 Map.entry("premaritalDate", LegalDocumentText.date(details.premaritalDate())),
-                Map.entry("celebrationPlace", details.celebrationPlace()),
+                Map.entry("celebrationPlace", NotarialDomicileText.districtName(details.celebrationPlace())),
                 Map.entry("celebrationState", details.celebrationState()),
                 Map.entry("celebrationTime", details.celebrationTime()),
                 Map.entry("celebrationDate", LegalDocumentText.date(details.celebrationDate())),
@@ -126,7 +127,7 @@ public class MarriageDocumentService {
                 Map.entry("nationality", party.nationality()),
                 Map.entry("familyStatus", familyStatus(party)),
                 Map.entry("birthPlace", party.birthPlace()),
-                Map.entry("settlement", party.person().settlement()),
+                Map.entry("settlement", NotarialDomicileText.districtName(party.person().settlement())),
                 Map.entry("state", party.person().state()),
                 Map.entry("identityType", party.identityType()),
                 Map.entry("document", party.person().document()),
@@ -137,9 +138,10 @@ public class MarriageDocumentService {
 
     private String parent(MarriageParent parent) {
         String domicile = parent.country().equalsIgnoreCase("El Salvador")
-                ? parent.settlement() + ", departamento de " + parent.state()
-                : parent.settlement() + ", " + parent.country();
-        return parent.name() + ", " + parent.job() + ", del domicilio de " + domicile;
+                ? NotarialDomicileText.districtDomicile(parent.settlement())
+                    + ", departamento de " + parent.state()
+                : "del domicilio de " + parent.settlement() + ", " + parent.country();
+        return parent.name() + ", " + parent.job() + ", " + domicile;
     }
 
     private String documents(MarriageDocumentRequest request) {
@@ -176,7 +178,8 @@ public class MarriageDocumentService {
     private String witnesses(List<MarriageWitness> witnesses) {
         return witnesses.stream().map(witness -> fullName(witness.person()) + ", de "
                 + witness.person().age() + " años de edad, " + witness.person().job()
-                + ", del domicilio de " + witness.person().settlement()
+                + ", " + NotarialDomicileText.districtDomicile(witness.person().settlement())
+                + ", departamento de " + witness.person().state()
                 + ", identificado por medio de documento número " + witness.person().document())
                 .collect(Collectors.joining("; y "));
     }

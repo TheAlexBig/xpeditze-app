@@ -122,7 +122,7 @@ class MutualFinancialCalculatorTests {
                 base.instrumentType(), base.guaranteeType(), base.deedNumber(), base.deedNumberText(),
                 base.guaranteeDetails(), MutualPaymentMethod.BANK_TRANSFER, "",
                 MutualInterestPeriod.MONTHLY, MutualPaymentScheduleMode.CUSTOM,
-                installments, false, "");
+                installments, false, "", null);
     }
 
     private MutualTerms terms(MutualTermMode mode, Integer quantity, MutualTermUnit unit,
