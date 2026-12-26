@@ -18,6 +18,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.io.ByteArrayInputStream;
 import java.nio.file.Path;
+import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -96,9 +97,8 @@ class CarSaleDocumentServiceTests {
                     .contains("quien actúa en su carácter personal y a quien en adelante denominaré “LA VENDEDORA”")
                     .contains("quien actúa en su carácter personal y a quien en adelante denominaré “LA COMPRADORA”")
                     .contains("se someten a la jurisdicción del distrito de Santa Tecla")
-                    .contains("EN CALIDAD DE Propiedad. II)")
                     .contains("CAPACIDAD: CINCO ASS")
-                    .contains("DOMINIO: Propiedad")
+                    .contains("DOMINIO: Propiedad; EN CALIDAD DE Propiedad; CLASE: Automóvil")
                     .contains("CLASE: Automóvil")
                     .contains("TIPO: Camioneta")
                     .contains("TRACCIÓN: CUATRO x CUATRO")
@@ -161,7 +161,7 @@ class CarSaleDocumentServiceTests {
                 new CarDetails("C-123", "Toyota", "Dyna", "Azul", "2020", "TON",
                         "Propiedad", "Camión pesado", "Furgón", "", "DOS", "TON",
                         "CINCO", "SIETE", "", "MOTOR1", "CHASIS1", "VIN1"),
-                new DocumentDetails("Propiedad", "", "MIL DOSCIENTOS", "Santa Tecla",
+                new DocumentDetails("Prenda", "Banco de prueba", "MIL DOSCIENTOS", "Santa Tecla",
                         "La Libertad", "doce de junio de dos mil veintiséis", "diez horas", "No", "No"),
                 new LegalAgentDetails("Ana", "Valladares", "San Salvador", "San Salvador",
                         "Femenino", "Notario"));
@@ -172,6 +172,9 @@ class CarSaleDocumentServiceTests {
                     .map(paragraph -> paragraph.getText())
                     .reduce("", (left, right) -> left + right);
             String pdfText = new PDFTextStripper().getText(pdf).replaceAll("\\s+", " ");
+            String quality = "DOMINIO: Propiedad; EN CALIDAD DE Prenda con Banco de prueba; CLASE: Camión pesado";
+            assertThat(wordText.split(Pattern.quote(quality), -1)).hasSize(3);
+            assertThat(pdfText.split(Pattern.quote(quality), -1)).hasSize(3);
             assertThat(wordText).contains("TARA: DOS", "del departamento de San Salvador, y temporalmente en el departamento de La Libertad").doesNotContain("EJES:", "TRACCIÓN:");
             assertThat(pdfText).contains("TARA: DOS", "del departamento de San Salvador, y temporalmente en el departamento de La Libertad").doesNotContain("EJES:", "TRACCIÓN:");
         }

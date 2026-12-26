@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "documents": {
     "car-sale": {
-      "templateVersion": 4,
+      "templateVersion": 5,
       "status": "approved",
-      "notes": "Revisión notarial confirmada para esta versión del catálogo, incluida la mención de presencia temporal en otro departamento.",
+      "notes": "Revisión notarial confirmada para la ubicación de la calidad de venta después del dominio en el contrato y la auténtica. Se verificó la ubicación en Word y PDF con un caso de prenda con institución.",
       "reviewedBy": "Ana Evelyn Valladares Parada",
-      "reviewedAt": "2026-12-08"
+      "reviewedAt": "2026-12-25"
     },
     "mutual": {
       "templateVersion": 5,
