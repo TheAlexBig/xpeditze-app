@@ -37,7 +37,7 @@ public class MutualDocumentController {
     public ResponseEntity<byte[]> generate(@Valid @RequestBody MutualDocumentRequest request,
                                            @RequestParam(defaultValue = "docx") String format) {
         license.requireActive();
-        MutualRequestValidator.validate(request);
+        MutualRequestValidator.validateForGeneration(request);
         DocumentFormat selected = DocumentFormat.from(format);
         return DocumentDownloadResponse.from(coordinator.generate(
                 "mutuo", "", selected, () -> render(request, selected), null));
@@ -48,7 +48,7 @@ public class MutualDocumentController {
             @Valid @RequestBody MutualGenerationRequest request,
             @RequestParam(defaultValue = "docx") String format) {
         license.requireActive();
-        MutualRequestValidator.validate(request.document());
+        MutualRequestValidator.validateForGeneration(request.document());
         DocumentFormat selected = DocumentFormat.from(format);
         return DocumentDownloadResponse.from(coordinator.generate(
                 "mutuo", "", selected, () -> render(request.document(), selected),

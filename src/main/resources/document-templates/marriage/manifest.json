@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "templates": [
     {"name":"party.txt","label":"Datos del contrayente","section":"Compartido","condition":""},
     {"name":"premarital.txt","label":"Acta prematrimonial","section":"Expediente prematrimonial","condition":""},

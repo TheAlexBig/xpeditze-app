@@ -98,13 +98,13 @@ final class CarSaleDocumentAssembler {
         values.put("garment", value(details.garment()));
         values.put("institutionPhrase", blank(details.institution()) ? "" : " con " + details.institution());
         values.put("price", LegalDocumentText.currencyFromWords(details.price()));
-        values.put("signingSettlement", value(details.settlement()));
+        values.put("signingSettlement", NotarialDomicileText.districtName(value(details.settlement())));
         values.put("signingState", value(details.state()));
         values.put("signDate", value(details.signDate()));
         values.put("signHour", value(details.signHour()));
         values.put("notaryName", fullName(agent.givenName(), agent.lastName()));
         values.put("notaryTitle", legalAgentTitle(agent));
-        values.put("notarySettlement", value(agent.settlement()));
+        values.put("notarySettlement", NotarialDomicileText.districtName(value(agent.settlement())));
         values.put("notaryState", NotarialDomicileText.departmentWithTemporaryPresence(agent, details.state()));
         return values;
     }
@@ -181,7 +181,7 @@ final class CarSaleDocumentAssembler {
 
     private String personIdentity(PersonDetails person, String identification) {
         return fullName(person) + ", de " + value(person.age()) + " años de edad, "
-                + value(person.job()) + ", del domicilio de " + value(person.settlement())
+                + value(person.job()) + ", " + NotarialDomicileText.districtDomicile(value(person.settlement()))
                 + ", Departamento de " + value(person.state()) + ", " + identification;
     }
 
@@ -192,7 +192,7 @@ final class CarSaleDocumentAssembler {
         return "actuando en " + possessive + " calidad de " + value(company.representativeCapacity())
                 + " de la sociedad " + value(company.legalName()) + abbreviation
                 + ", persona jurídica, de nacionalidad " + value(company.nationality())
-                + ", del domicilio de " + value(company.settlement())
+                + ", " + NotarialDomicileText.districtDomicile(value(company.settlement()))
                 + ", Departamento de " + value(company.state())
                 + ", con Número de Identificación Tributaria " + value(company.taxId());
     }

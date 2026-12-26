@@ -42,7 +42,7 @@ public final class TemplateCatalog {
         }
     }
 
-    private static String readText(String path) {
+    static String readText(String path) {
         try (InputStream stream = resource(path)) {
             return new String(stream.readAllBytes(), StandardCharsets.UTF_8).stripTrailing();
         } catch (IOException exception) {

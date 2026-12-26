@@ -2,6 +2,7 @@ package com.big.dreamer.doccentral.document.mutual.service;
 
 import com.big.dreamer.doccentral.document.carsale.service.CarSaleRequestValidationException;
 import com.big.dreamer.doccentral.document.mutual.model.MutualDocumentRequest;
+import com.big.dreamer.doccentral.document.mutual.model.MutualInstrumentType;
 
 import java.util.Locale;
 import java.util.Map;
@@ -9,6 +10,17 @@ import java.util.Map;
 public final class MutualRequestValidator {
 
     private MutualRequestValidator() {
+    }
+
+    public static void validateForGeneration(MutualDocumentRequest request) {
+        validate(request);
+        Integer book = request.terms().protocolBookNumber();
+        if (request.terms().effectiveInstrumentType() == MutualInstrumentType.PUBLIC_DEED
+                && (book == null || book <= 0)) {
+            throw new CarSaleRequestValidationException(
+                    "Indique el libro de protocolo de la escritura pública.",
+                    Map.of("condiciones.numero_libro", "Ingrese un número entero mayor que cero."));
+        }
     }
 
     public static void validate(MutualDocumentRequest request) {

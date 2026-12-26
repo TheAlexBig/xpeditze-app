@@ -175,6 +175,8 @@ class CarSaleDocumentServiceTests {
             String quality = "DOMINIO: Propiedad; EN CALIDAD DE Prenda con Banco de prueba; CLASE: Camión pesado";
             assertThat(wordText.split(Pattern.quote(quality), -1)).hasSize(3);
             assertThat(pdfText.split(Pattern.quote(quality), -1)).hasSize(3);
+            assertThat(wordText).contains("del domicilio del distrito de San Marcos");
+            assertThat(pdfText).contains("del domicilio del distrito de San Marcos");
             assertThat(wordText).contains("TARA: DOS", "del departamento de San Salvador, y temporalmente en el departamento de La Libertad").doesNotContain("EJES:", "TRACCIÓN:");
             assertThat(pdfText).contains("TARA: DOS", "del departamento de San Salvador, y temporalmente en el departamento de La Libertad").doesNotContain("EJES:", "TRACCIÓN:");
         }

@@ -28,6 +28,15 @@ class LegalDocumentRendererTests {
                     .flatMap(row -> row.getTableCells().stream()).map(cell -> cell.getText())
                     .reduce("", (left, right) -> left + " " + right);
             String pdfText = new PDFTextStripper().getText(pdf);
+            var defaultLanguage = word.getStyles().getDefaultRunStyle().getRPr().getLangArray(0).getVal();
+            assertThat(defaultLanguage.toString()).isEqualTo("es-SV");
+            assertThat(word.getParagraphs().stream().filter(paragraph -> !paragraph.getText().isBlank())
+                    .flatMap(paragraph -> paragraph.getRuns().stream()))
+                    .hasSize(2).allSatisfy(run -> assertThat(run.getLang()).isEqualTo("es-SV"));
+            assertThat(word.getTables().stream().flatMap(table -> table.getRows().stream())
+                    .flatMap(row -> row.getTableCells().stream()).flatMap(cell -> cell.getParagraphs().stream())
+                    .flatMap(paragraph -> paragraph.getRuns().stream()))
+                    .hasSize(2).allSatisfy(run -> assertThat(run.getLang()).isEqualTo("es-SV"));
             assertThat(wordText).contains("PRIMERA SECCIÓN", "SEGUNDA SECCIÓN");
             assertThat(wordTables).contains("PERSONA UNO", "PERSONA DOS");
             assertThat(pdfText).contains("PRIMERA SECCIÓN", "SEGUNDA SECCIÓN", "PERSONA UNO", "PERSONA DOS");

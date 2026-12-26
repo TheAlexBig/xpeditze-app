@@ -53,6 +53,10 @@ ni a servicios de terceros. Descargar el instalador, visitar GitHub o enviar
 voluntariamente un reporte de seguridad ocurre fuera de la aplicación y está
 sujeto a las políticas del servicio utilizado.
 
+Desde la pantalla de activación, el usuario puede abrir un borrador de correo
+que incluye el código del equipo y la solicitud de licencia. El usuario
+revisa el mensaje y decide si lo envía desde su cliente de correo.
+
 ## Control y eliminación
 
 El usuario controla los archivos locales y puede eliminar datos guardados

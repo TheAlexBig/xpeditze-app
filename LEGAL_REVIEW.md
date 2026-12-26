@@ -32,7 +32,22 @@ Items requiring legal or product-owner confirmation before wording changes:
   vehicle-sale authentication, both mutual-agreement instruments, and the
   premarital act and civil marriage deed independently.
 
+Review the territorial wording in vehicle sales, mutual agreements, and
+marriages. Confirm the district formula in appearances, the wording for the
+place of the act, and the treatment of foreign domiciles. Digital and printed
+outputs should distinguish the place of execution from a party's domicile.
+
 Mutual-agreement items requiring confirmation:
+
+- Confirm the proposed opening by guarantee type, including the book and
+  instrument numbers in words. The local reference set includes two openings
+  with an instrument number. The order and punctuation for the added book
+  follow the example supplied for this change and remain subject to review.
+- Confirm the public-deed closing and the omission of the printed signature
+  table. The closing still records the act of signing.
+- Consult [Ley de Notariado, artículo 32](https://www.asamblea.gob.sv/sites/default/files/documents/decretos/36BE522E-4CA9-4BD6-B8C5-4E2E85044278.pdf#page=7)
+  and [El Libro de Protocolo](https://www.csj.gob.sv/wp-content/uploads/2021/10/07-14.10.2021-El-Libro-de-Protocolo.doc7_.pdf#page=1)
+  for the protocol context.
 
 - Confirm the final wording of the funds, maturity, default, jurisdiction,
   tax, anti-money-laundering, and anti-usury clauses.
