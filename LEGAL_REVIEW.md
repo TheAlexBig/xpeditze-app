@@ -20,6 +20,8 @@ Items requiring legal or product-owner confirmation before wording changes:
   existing contract and authentication clauses.
 - Confirm whether the sale price must be entered as words, numbers, or both.
   The current generator inserts the value supplied by the form.
+- Confirm the placement of `EN CALIDAD DE` immediately after `DOMINIO` in
+  both the vehicle-sale contract and its authentication.
 - Confirm when `institucion` is required for `calidad_de` values such as
   `Prenda`. It remains optional because the original form did not capture it.
 - Confirm whether DUI and NIT terminology or formats need adjustment for
