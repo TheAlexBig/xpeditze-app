@@ -1,0 +1,4 @@
+:AnexoNomina:Prevencion:Autorizacion
+Señalo para recibir notificaciones el correo electrónico :Correo.
+:Terceros
+En :LugarEmision, el :FechaEmision.

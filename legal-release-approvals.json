@@ -21,6 +21,13 @@
       "notes": "Aprobada la redacción del domicilio por distrito. Se verificó la fórmula en Word y PDF y se comprobó el tratamiento separado de un domicilio extranjero.",
       "reviewedBy": "Ana Evelyn Valladares Parada",
       "reviewedAt": "2026-12-26"
+    },
+    "church": {
+      "templateVersion": 1,
+      "status": "approved",
+      "notes": "Aprobación de la versión 1 comunicada para esta publicación. Las pruebas de Xpeditze comprobaron Word y PDF en constitución, certificación de junta y nómina, incluidas juntas de cinco y nueve cargos, autenticación condicional y redescarga histórica.",
+      "reviewedBy": "Ana Evelyn Valladares Parada",
+      "reviewedAt": "2027-01-01"
     }
   }
 }

@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "templates": [
+    {
+      "name": "foundation-application.txt",
+      "label": "Solicitud inicial",
+      "section": "Constitución",
+      "condition": ""
+    },
+    {
+      "name": "foundation-certificate.txt",
+      "label": "Certificación del acta y acuerdos",
+      "section": "Constitución",
+      "condition": ""
+    },
+    {
+      "name": "election-application.txt",
+      "label": "Solicitud de certificación de junta",
+      "section": "Certificación de junta",
+      "condition": ""
+    },
+    {
+      "name": "election-certificate.txt",
+      "label": "Credencial de elección",
+      "section": "Certificación de junta",
+      "condition": ""
+    },
+    {
+      "name": "roster-application.txt",
+      "label": "Solicitud de certificación de nómina",
+      "section": "Nómina",
+      "condition": "Para iglesia constituida"
+    },
+    {
+      "name": "filing.txt",
+      "label": "Notificaciones y terceros",
+      "section": "Solicitudes",
+      "condition": ""
+    },
+    {
+      "name": "roster.txt",
+      "label": "Constancia de nómina",
+      "section": "Nómina",
+      "condition": ""
+    },
+    {
+      "name": "roster-closing.txt",
+      "label": "Cierre de la nómina",
+      "section": "Nómina",
+      "condition": ""
+    },
+    {
+      "name": "authentication.txt",
+      "label": "Razón de autenticación de firma",
+      "section": "Auténticas",
+      "condition": "Para la solicitud cuando se presenta por otra persona"
+    },
+    {
+      "name": "statutes.txt",
+      "label": "Estatutos y numeración de artículos",
+      "section": "Estatutos",
+      "condition": "Cada línea que empieza con «Artículo.» se numera al generar."
+    }
+  ]
+}

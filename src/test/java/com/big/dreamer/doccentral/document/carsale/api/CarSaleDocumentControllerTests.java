@@ -57,7 +57,8 @@ class CarSaleDocumentControllerTests {
                 historyRepository, mock(LicenseService.class));
         historyController = new DocumentHistoryController(
                 historyRepository, documentStorage, documentService, mock(MutualDocumentService.class),
-                mock(com.big.dreamer.doccentral.document.marriage.service.MarriageDocumentService.class));
+                mock(com.big.dreamer.doccentral.document.marriage.service.MarriageDocumentService.class),
+                mock(com.big.dreamer.doccentral.document.church.service.ChurchDocumentService.class));
     }
 
     @Test

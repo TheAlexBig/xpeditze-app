@@ -2,6 +2,7 @@ package com.big.dreamer.doccentral.document.history.api;
 
 import com.big.dreamer.doccentral.document.carsale.api.CarSaleDocumentController;
 import com.big.dreamer.doccentral.document.DocumentFormat;
+import com.big.dreamer.doccentral.document.church.service.ChurchDocumentService;
 import com.big.dreamer.doccentral.document.carsale.service.CarSaleDocumentService;
 import com.big.dreamer.doccentral.document.history.model.GeneratedDocumentMetadata;
 import com.big.dreamer.doccentral.document.history.service.GeneratedDocumentHistoryRepository;
@@ -34,18 +35,21 @@ public class DocumentHistoryController {
     private final CarSaleDocumentService documentService;
     private final MutualDocumentService mutualDocumentService;
     private final MarriageDocumentService marriageDocumentService;
+    private final ChurchDocumentService churchDocumentService;
 
     public DocumentHistoryController(
             GeneratedDocumentHistoryRepository historyRepository,
             GeneratedDocumentStorage documentStorage,
             CarSaleDocumentService documentService,
             MutualDocumentService mutualDocumentService,
-            MarriageDocumentService marriageDocumentService) {
+            MarriageDocumentService marriageDocumentService,
+            ChurchDocumentService churchDocumentService) {
         this.historyRepository = historyRepository;
         this.documentStorage = documentStorage;
         this.documentService = documentService;
         this.mutualDocumentService = mutualDocumentService;
         this.marriageDocumentService = marriageDocumentService;
+        this.churchDocumentService = churchDocumentService;
     }
 
     @GetMapping
@@ -90,6 +94,9 @@ public class DocumentHistoryController {
                     ? marriageDocumentService.createPdfDocument(metadata.marriageDocument())
                     : marriageDocumentService.createDocument(metadata.marriageDocument());
         }
+        if ("church".equals(metadata.type()) && metadata.churchArtifact() != null) {
+            return churchDocumentService.render(metadata.churchArtifact().snapshot(), format);
+        }
         return format.isPdf()
                 ? documentService.createPdfDocument(metadata.document())
                 : documentService.createDocument(metadata.document());
@@ -102,6 +109,7 @@ public class DocumentHistoryController {
         String prefix = switch (metadata.type()) {
             case "mutual" -> "mutuo_";
             case "marriage" -> "matrimonio_";
+            case "church" -> "iglesia_";
             default -> "compra-venta_";
         };
         return prefix + DateFormats.FILE_CREATED_AT.format(Instant.parse(metadata.createdAt())) + "." + format;

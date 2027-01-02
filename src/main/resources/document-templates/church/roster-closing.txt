@@ -1,0 +1,1 @@
+Para presentarla al Registro, extiendo esta constancia en :LugarEmision, el :FechaEmision.
