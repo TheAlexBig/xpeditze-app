@@ -33,6 +33,8 @@ public class HtmlCacheControlFilter extends OncePerRequestFilter {
                 || "/compra-venta".equals(requestUri)
                 || "/mutuo".equals(requestUri)
                 || "/matrimonio".equals(requestUri)
+                || "/constitucion-de-iglesia".equals(requestUri)
+                || "/certificacion-de-junta-directiva".equals(requestUri)
                 || "/historial".equals(requestUri)
                 || "/configuracion".equals(requestUri);
     }

@@ -3,6 +3,7 @@ package com.big.dreamer.doccentral.document.render;
 import com.big.dreamer.doccentral.document.DocumentGenerationException;
 import com.big.dreamer.doccentral.document.render.LegalDocument.Section;
 import com.big.dreamer.doccentral.document.render.LegalDocument.Signature;
+import com.big.dreamer.doccentral.document.render.LegalDocument.Table;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
@@ -34,13 +35,17 @@ public class LegalDocumentRenderer {
              ByteArrayOutputStream output = new ByteArrayOutputStream()) {
             document.createStyles().setSpellingLanguage(WORD_LANGUAGE);
             for (int index = 0; index < sections.size(); index++) {
-                if (index > 0) document.createParagraph().createRun().addBreak(BreakType.PAGE);
-                XWPFParagraph paragraph = document.createParagraph();
-                paragraph.setAlignment(ParagraphAlignment.BOTH);
-                var run = paragraph.createRun();
-                run.setLang(WORD_LANGUAGE);
-                run.setText(sections.get(index).text());
-                addWordSignatures(document, sections.get(index).signatures());
+                Section section = sections.get(index);
+                if (index > 0 && section.newPage()) document.createParagraph().createRun().addBreak(BreakType.PAGE);
+                for (String text : section.text().split("\\R", -1)) {
+                    XWPFParagraph paragraph = document.createParagraph();
+                    paragraph.setAlignment(ParagraphAlignment.BOTH);
+                    var run = paragraph.createRun();
+                    run.setLang(WORD_LANGUAGE);
+                    run.setText(text);
+                }
+                if (section.table() != null) addWordTable(document, section.table());
+                addWordSignatures(document, section.signatures());
             }
             document.write(output);
             return output.toByteArray();
@@ -55,15 +60,38 @@ public class LegalDocumentRenderer {
              ByteArrayOutputStream output = new ByteArrayOutputStream()) {
             PdfWriter writer = new PdfWriter(document);
             for (int index = 0; index < sections.size(); index++) {
-                if (index > 0) writer.newPage();
-                writer.paragraph(sections.get(index).text());
-                writer.signatures(sections.get(index).signatures());
+                Section section = sections.get(index);
+                if (index > 0 && section.newPage()) writer.newPage();
+                for (String text : section.text().split("\\R", -1)) {
+                    writer.paragraph(text);
+                }
+                if (section.table() != null) writer.table(section.table());
+                writer.signatures(section.signatures());
             }
             writer.close();
             document.save(output);
             return output.toByteArray();
         } catch (IOException exception) {
             throw new DocumentGenerationException("No se pudo generar el documento PDF.", exception);
+        }
+    }
+
+    private void addWordTable(XWPFDocument document, Table model) {
+        XWPFTable table = document.createTable(1, model.headings().size());
+        table.setWidth("100%");
+        table.getRow(0).setRepeatHeader(true);
+        List<List<String>> rows = new ArrayList<>();
+        rows.add(model.headings());
+        rows.addAll(model.rows());
+        for (int index = 0; index < rows.size(); index++) {
+            var row = index == 0 ? table.getRow(0) : table.createRow();
+            row.setCantSplitRow(true);
+            for (int column = 0; column < model.headings().size(); column++) {
+                var run = row.getCell(column).getParagraphs().getFirst().createRun();
+                run.setLang(WORD_LANGUAGE);
+                run.setBold(index == 0);
+                run.setText(rows.get(index).get(column));
+            }
         }
     }
 
@@ -110,6 +138,10 @@ public class LegalDocumentRenderer {
         private void paragraph(String text) throws IOException {
             float width = PDRectangle.LETTER.getWidth() - MARGIN * 2;
             List<String> lines = wrap(text, width);
+            if (lines.isEmpty()) {
+                ensure(LINE_HEIGHT);
+                y -= LINE_HEIGHT;
+            }
             for (int index = 0; index < lines.size(); index++) {
                 ensure(LINE_HEIGHT);
                 String line = lines.get(index);
@@ -124,6 +156,49 @@ public class LegalDocumentRenderer {
                 content.endText();
                 y -= LINE_HEIGHT;
             }
+        }
+
+        private void table(Table table) throws IOException {
+            float columnWidth = (PDRectangle.LETTER.getWidth() - MARGIN * 2) / table.headings().size();
+            List<List<String>> header = tableLines(table.headings(), columnWidth);
+            ensure(rowHeight(header) + LINE_HEIGHT);
+            tableRow(header, columnWidth, bold);
+            for (List<String> row : table.rows()) {
+                List<List<String>> lines = tableLines(row, columnWidth);
+                if (y - rowHeight(lines) < MARGIN) {
+                    newPage();
+                    tableRow(header, columnWidth, bold);
+                }
+                tableRow(lines, columnWidth, font);
+            }
+        }
+
+        private List<List<String>> tableLines(List<String> cells, float columnWidth) throws IOException {
+            List<List<String>> result = new ArrayList<>();
+            for (String cell : cells) {
+                result.add(wrap(cell, columnWidth - 10));
+            }
+            return result;
+        }
+
+        private float rowHeight(List<List<String>> row) {
+            return row.stream().mapToInt(List::size).max().orElse(1) * LINE_HEIGHT;
+        }
+
+        private void tableRow(List<List<String>> row, float width, PDType1Font selectedFont) throws IOException {
+            for (int column = 0; column < row.size(); column++) {
+                float lineY = y;
+                for (String line : row.get(column)) {
+                    content.beginText();
+                    content.setFont(selectedFont, FONT_SIZE);
+                    content.setWordSpacing(0);
+                    content.newLineAtOffset(MARGIN + width * column + 5, lineY);
+                    content.showText(line);
+                    content.endText();
+                    lineY -= LINE_HEIGHT;
+                }
+            }
+            y -= rowHeight(row);
         }
 
         private void signatures(List<Signature> signatures) throws IOException {
@@ -147,6 +222,7 @@ public class LegalDocumentRenderer {
             float textWidth = selectedFont.getStringWidth(text) / 1000 * FONT_SIZE;
             content.beginText();
             content.setFont(selectedFont, FONT_SIZE);
+            content.setWordSpacing(0);
             content.newLineAtOffset(x + Math.max(0, (width - textWidth) / 2), y);
             content.showText(text);
             content.endText();

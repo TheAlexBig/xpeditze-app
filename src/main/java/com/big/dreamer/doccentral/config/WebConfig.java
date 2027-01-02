@@ -34,6 +34,8 @@ public class WebConfig implements WebMvcConfigurer {
         registry.addViewController("/compra-venta").setViewName("forward:/index.html");
         registry.addViewController("/mutuo").setViewName("forward:/index.html");
         registry.addViewController("/matrimonio").setViewName("forward:/index.html");
+        registry.addViewController("/constitucion-de-iglesia").setViewName("forward:/index.html");
+        registry.addViewController("/certificacion-de-junta-directiva").setViewName("forward:/index.html");
         registry.addViewController("/historial").setViewName("forward:/index.html");
         registry.addViewController("/configuracion").setViewName("forward:/index.html");
     }

@@ -3,6 +3,8 @@ package com.big.dreamer.doccentral.document.history.service;
 import com.big.dreamer.doccentral.document.carsale.model.CarSaleDocumentRequest;
 import com.big.dreamer.doccentral.document.carsale.model.PersonDetails;
 import com.big.dreamer.doccentral.document.history.model.GeneratedDocumentMetadata;
+import com.big.dreamer.doccentral.document.history.model.GeneratedDocumentMetadata.ChurchArtifact;
+import com.big.dreamer.doccentral.document.church.model.ChurchRequest.Mode;
 import com.big.dreamer.doccentral.document.mutual.model.MutualDocumentRequest;
 import com.big.dreamer.doccentral.document.marriage.model.MarriageDocumentRequest;
 import com.big.dreamer.doccentral.storage.ApplicationDirectories;
@@ -77,7 +79,7 @@ public class GeneratedDocumentHistoryRepository {
                 document,
                 draft == null ? Map.of() : draft,
                 null,
-                null);
+                null, null);
 
         List<GeneratedDocumentMetadata> documents = new ArrayList<>(findAll());
         documents.add(0, metadata);
@@ -105,7 +107,7 @@ public class GeneratedDocumentHistoryRepository {
                 null,
                 draft == null ? Map.of() : draft,
                 document,
-                null);
+                null, null);
         List<GeneratedDocumentMetadata> documents = new ArrayList<>(findAll());
         documents.add(0, metadata);
         write(sortByMostRecent(documents));
@@ -123,7 +125,29 @@ public class GeneratedDocumentHistoryRepository {
                 UUID.randomUUID().toString(), 3, MARRIAGE_TYPE, fileName, createdAt,
                 "Matrimonio - " + partyOne + " / " + partyTwo,
                 partyOne, partyTwo, "", null,
-                draft == null ? Map.of() : draft, null, document);
+                draft == null ? Map.of() : draft, null, document, null);
+        List<GeneratedDocumentMetadata> documents = new ArrayList<>(findAll());
+        documents.add(0, metadata);
+        write(sortByMostRecent(documents));
+        return metadata;
+    }
+
+    public synchronized GeneratedDocumentMetadata saveChurch(
+            String fileName, String createdAt, ChurchArtifact artifact, Map<String, Object> draft) {
+        String mode = artifact.request().mode() == Mode.FOUNDATION
+                ? "Constitución de iglesia" : "Certificación de junta directiva";
+        String output = switch (artifact.output()) {
+            case DOSSIER -> "";
+            case APPLICATION -> " · Solicitud";
+            case CERTIFICATE -> " · Certificación";
+            case STATUTES -> " · Estatutos";
+            case ROSTER -> " · Nómina";
+            case ROSTER_APPLICATION -> " · Solicitud de nómina";
+        };
+        GeneratedDocumentMetadata metadata = new GeneratedDocumentMetadata(
+                UUID.randomUUID().toString(), 1, "church", fileName, createdAt,
+                mode + " - " + artifact.request().name().strip() + output, "", "", "", null,
+                draft == null ? Map.of() : draft, null, null, artifact);
         List<GeneratedDocumentMetadata> documents = new ArrayList<>(findAll());
         documents.add(0, metadata);
         write(sortByMostRecent(documents));

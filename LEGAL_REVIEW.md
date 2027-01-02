@@ -61,3 +61,28 @@ Mutual-agreement items requiring confirmation:
   and administrative expenses are permitted or required.
 - Confirm whether the creditor must expressly accept the debtor's special
   domicile and how the number of useful pages must be stated.
+
+
+## Documentación de iglesias
+
+El catálogo `church` v1 se preparó con tres expedientes de constitución, tres
+expedientes de certificación de 2025–2026 y modelos del Registro. Se conserva
+la evidencia con datos personales fuera del repositorio.
+
+- Constitución. Revisar la solicitud, el contenido del acta y las firmas que
+  constan en el original. Confirmar las cláusulas de representación,
+  admisión, quórum, reforma, disolución y remisión de la nómina antes de
+  aprobar los estatutos base. Revisar la copia independiente y el artículo
+  que remite a la integración de la junta.
+  [Instructivo de constitución](https://www.gobernacion.gob.sv/wp-content/uploads/download-manager-files/Instructivo%20de%20Constituci%C3%B3n%20PJCA%20Iglesia%202022.pdf)
+- Certificación de junta. Revisar la autoridad de la persona certificante, el
+  punto de acta, la convocatoria, las reglas de elección, las fechas del
+  período y el texto para asambleas virtuales. Confirmar la presentación en
+  original y copia, el orden de los anexos y la impresión frente y vuelto.
+  [Instructivo de juntas directivas](https://www.gobernacion.gob.sv/wp-content/uploads/download-manager-files/Instructivo%20para%20Certificaci%C3%B3n%20de%20Juntas%20Directivas%20Iglesias%202022.pdf)
+- Nómina y auténticas. Revisar el caso de nómina presentada por separado, los
+  documentos de identificación aplicables, los avisos de terceros y las
+  variantes de presentación personal, firma puesta y firma reconocida.
+  Verificar el lugar y fecha de cada emisión y su auténtica, y comparar Word
+  y PDF con nóminas de varias páginas.
+  [Instructivo de nómina](https://www.gobernacion.gob.sv/wp-content/uploads/download-manager-files/Instructivo%20para%20Certificaci%C3%B3n%20de%20N%C3%B3mina%20de%20Miembros%20Iglesias%202022.pdf)

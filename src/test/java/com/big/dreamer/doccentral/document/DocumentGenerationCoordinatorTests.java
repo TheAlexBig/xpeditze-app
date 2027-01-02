@@ -58,6 +58,6 @@ class DocumentGenerationCoordinatorTests {
 
     private GeneratedDocumentMetadata metadata(String id, String fileName, String createdAt) {
         return new GeneratedDocumentMetadata(id, 2, "mutual", fileName, createdAt,
-                "Mutuo", "", "", "", null, Map.of(), null, null);
+                "Mutuo", "", "", "", null, Map.of(), null, null, null);
     }
 }
